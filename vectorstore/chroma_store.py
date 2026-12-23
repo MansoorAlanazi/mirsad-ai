@@ -1,5 +1,5 @@
 import chromadb
-from typing import List, Dict
+from typing import List, Dict, Optional
 
 
 class ChromaStore:
@@ -17,7 +17,7 @@ class ChromaStore:
 
     def add_chunks(self, chunks: List[Dict], embeddings: List[List[float]]) -> None:
         """
-        يضيف مقاطع النصوص مع متجهاتها الرقمية ومعلومات المصدر إلى قاعدة البيانات.
+        يضيف مقاطع النصوص مع متجهاتها الرقمية ومعلومات المصدر ونوع القسم إلى قاعدة البيانات.
         """
         if not chunks:
             return
@@ -27,7 +27,8 @@ class ChromaStore:
         metadatas = [
             {
                 "source": chunk["source"],
-                "page_number": chunk["page_number"]
+                "page_number": chunk["page_number"],
+                "section_type": chunk.get("section_type", "content")
             }
             for chunk in chunks
         ]
@@ -41,14 +42,24 @@ class ChromaStore:
         )
         print(f"تم حفظ {len(chunks)} مقطع في قاعدة البيانات ChromaDB بنجاح.")
 
-    def search(self, query_embedding: List[float], top_k: int = 3) -> List[Dict]:
+    def search(
+        self,
+        query_embedding: List[float],
+        top_k: int = 3,
+        section_filter: Optional[str] = None
+    ) -> List[Dict]:
         """
-        يبحث عن أقرب top_k مقاطع لسؤال المستخدم بناءً على متجه السؤال.
+        يبحث عن أقرب top_k مقاطع لسؤال المستخدم بناءً على متجه السؤال،
+        مع إمكانية الفلترة حسب نوع القسم (content أو references).
         """
-        results = self.collection.query(
-            query_embeddings=[query_embedding],
-            n_results=top_k
-        )
+        query_kwargs = {
+            "query_embeddings": [query_embedding],
+            "n_results": top_k
+        }
+        if section_filter:
+            query_kwargs["where"] = {"section_type": section_filter}
+
+        results = self.collection.query(**query_kwargs)
 
         formatted_results = []
         if results and results["documents"] and results["documents"][0]:
@@ -68,12 +79,24 @@ class ChromaStore:
 
 
 if __name__ == "__main__":
-    # اختبار سريع للتخزين والاسترجاع
+    # اختبار سريع للتخزين والاسترجاع مع الفلترة
     store = ChromaStore(persist_dir="data/test_chroma_db", collection_name="test_col")
 
     sample_chunks = [
-        {"chunk_id": "test_p1_c0", "text": "تكلفة المشروع الإجمالية 50 ألف ريال.", "source": "report.pdf", "page_number": 1},
-        {"chunk_id": "test_p2_c0", "text": "مدة التنفيذ المتوقعة هي 6 أشهر.", "source": "report.pdf", "page_number": 2}
+        {
+            "chunk_id": "test_p1_c0",
+            "text": "تكلفة المشروع الإجمالية 50 ألف ريال.",
+            "source": "report.pdf",
+            "page_number": 1,
+            "section_type": "content"
+        },
+        {
+            "chunk_id": "test_p2_c0",
+            "text": "مدة التنفيذ المتوقعة هي 6 أشهر.",
+            "source": "report.pdf",
+            "page_number": 2,
+            "section_type": "references"
+        }
     ]
     # متجهات وهمية بسيطة للاختبار السريع فقط
     fake_embeddings = [[0.1, 0.2, 0.3], [0.9, 0.8, 0.7]]
@@ -81,6 +104,6 @@ if __name__ == "__main__":
     store.add_chunks(sample_chunks, fake_embeddings)
     print(f"إجمالي المقاطع في قاعدة الاختبار: {store.count()}")
 
-    results = store.search(query_embedding=[0.1, 0.2, 0.29], top_k=1)
-    print("\nأقرب نتيجة مسترجعة:")
+    results = store.search(query_embedding=[0.1, 0.2, 0.29], top_k=1, section_filter="content")
+    print("\nأقرب نتيجة مسترجعة (مع فلتر content):")
     print(results[0])

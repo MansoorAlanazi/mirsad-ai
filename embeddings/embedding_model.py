@@ -7,7 +7,7 @@ class EmbeddingModel:
     مسؤول عن تحميل نموذج الـ Embedding وتحويل النصوص والأسئلة إلى متجهات رقمية.
     """
 
-    def __init__(self, model_name: str = "intfloat/multilingual-e5-small"):
+    def __init__(self, model_name: str = "intfloat/multilingual-e5-base"):
         print(f"جاري تحميل نموذج الـ Embedding: {model_name} ...")
         self.model = SentenceTransformer(model_name)
         print("تم تحميل النموذج بنجاح!")

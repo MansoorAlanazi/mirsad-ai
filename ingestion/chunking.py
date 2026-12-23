@@ -1,59 +1,84 @@
+import re
 from typing import List, Dict
+
+
+def _split_text_smart(text: str, chunk_size: int, chunk_overlap: int) -> List[str]:
+    """
+    يقسم النص بذكاء على حدود الفقرات ثم الأسطر ثم الجمل دون قص الكلمات أو الجمل قدر الإمكان.
+    """
+    # تقسيم أولي إلى فقرات أو أسطر
+    units = [u.strip() for u in re.split(r"\n{2,}|\n", text) if u.strip()]
+
+    # إذا كانت فقرة واحدة أطول من chunk_size نقسمها على نهايات الجمل
+    refined_units = []
+    for unit in units:
+        if len(unit) <= chunk_size:
+            refined_units.append(unit)
+        else:
+            sentences = re.split(r"(?<=[.!?؟])\s+", unit)
+            refined_units.extend([s.strip() for s in sentences if s.strip()])
+
+    chunks = []
+    current_chunk: List[str] = []
+    current_len = 0
+
+    for unit in refined_units:
+        unit_len = len(unit)
+        if current_len + unit_len + 1 > chunk_size and current_chunk:
+            chunk_text = "\n".join(current_chunk).strip()
+            if chunk_text:
+                chunks.append(chunk_text)
+
+            # بناء الـ overlap من آخر جمل/فقرات في المقطع السابق
+            overlap_units: List[str] = []
+            overlap_len = 0
+            for prev_unit in reversed(current_chunk):
+                if overlap_len + len(prev_unit) > chunk_overlap and overlap_units:
+                    break
+                overlap_units.insert(0, prev_unit)
+                overlap_len += len(prev_unit) + 1
+
+            current_chunk = overlap_units
+            current_len = overlap_len
+
+        current_chunk.append(unit)
+        current_len += unit_len + 1
+
+    if current_chunk:
+        last_chunk = "\n".join(current_chunk).strip()
+        if last_chunk:
+            chunks.append(last_chunk)
+
+    return chunks
 
 
 def chunk_pages(
     pages_data: List[Dict],
-    chunk_size: int = 800,
+    chunk_size: int = 1000,
     chunk_overlap: int = 150
 ) -> List[Dict]:
     """
-    تقسم نصوص الصفحات إلى مقاطع صغيرة (Chunks) مع الاحتفاظ باسم الملف ورقم الصفحة.
+    تقسم نصوص الصفحات بذكاء إلى مقاطع مترابطة مع الاحتفاظ بالمصدر ورقم الصفحة ونوع القسم.
     """
     if chunk_overlap >= chunk_size:
         raise ValueError("يجب أن يكون chunk_overlap أقل من chunk_size")
 
     chunks = []
-    step = chunk_size - chunk_overlap
-
     for page in pages_data:
         text = page["text"]
         page_number = page["page_number"]
         source = page["source"]
+        section_type = page.get("section_type", "content")
 
-        # تقسيم نص الصفحة إلى مقاطع متداخلة
-        start = 0
-        chunk_index = 0
-        while start < len(text):
-            end = start + chunk_size
-            chunk_text = text[start:end].strip()
-
-            if chunk_text:
+        page_chunks = _split_text_smart(text, chunk_size=chunk_size, chunk_overlap=chunk_overlap)
+        for chunk_index, chunk_text in enumerate(page_chunks):
+            if len(chunk_text) >= 120:
                 chunks.append({
                     "chunk_id": f"{source}_p{page_number}_c{chunk_index}",
                     "text": chunk_text,
                     "source": source,
-                    "page_number": page_number
+                    "page_number": page_number,
+                    "section_type": section_type
                 })
-                chunk_index += 1
-
-            start += step
 
     return chunks
-
-
-if __name__ == "__main__":
-    # اختبار سريع للتقسيم على نص افتراضي
-    sample_pages = [
-        {
-            "source": "sample.pdf",
-            "page_number": 1,
-            "text": "الذكاء الاصطناعي وتوليد النصوص المعزز بالاسترجاع (RAG) " * 25
-        }
-    ]
-
-    result = chunk_pages(sample_pages, chunk_size=300, chunk_overlap=50)
-    print(f"تم تقسيم الصفحة إلى {len(result)} مقاطع (Chunks).\n")
-    for c in result[:2]:
-        print(f"ID: {c['chunk_id']} | المصدر: {c['source']} | صفحة: {c['page_number']}")
-        print(f"الطول: {len(c['text'])} حرف")
-        print(f"النص: {c['text'][:120]}...\n")

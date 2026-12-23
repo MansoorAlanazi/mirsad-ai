@@ -19,6 +19,10 @@ def clean_text(text: str) -> str:
     # تقليل الأسطر الفارغة المتكررة (3 أسطر أو أكثر) إلى سطرين كحد أقصى
     text = re.sub(r"\n{3,}", "\n\n", text)
 
+    # إزالة أسطر تذييل الصفحات وروابط DOI المتكررة
+    text = re.sub(r"https?://doi\.org/\S+", "", text)
+    text = re.sub(r"www\.nature\.com/scientificreports/?", "", text)
+
     # 3. إزالة المسافات الزائدة في بداية ونهاية كل سطر
     lines = [line.strip() for line in text.splitlines()]
     text = "\n".join(lines)
