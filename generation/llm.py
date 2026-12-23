@@ -37,7 +37,8 @@ class LocalLLM:
             "temperature": self.temperature,
         }
         resp = requests.post(url, headers=headers, json=payload, timeout=60)
-        resp.raise_for_status()
+        if not resp.ok:
+            raise RuntimeError(f"Groq API Error ({resp.status_code}): {resp.text}")
         data = resp.json()
         return data["choices"][0]["message"]["content"].strip()
 
