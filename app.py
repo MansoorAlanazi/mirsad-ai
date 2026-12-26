@@ -363,58 +363,8 @@ def clear_knowledge_base(store: ChromaStore, retriever: Retriever):
     st.cache_resource.clear()
 
 
-def detect_store_language(store: ChromaStore) -> str:
-    """يكتشف لغة الملفات المرفوعة تلقائياً (ar أو en) من عينة صغيرة."""
-    try:
-        sample = store.collection.peek(limit=3)
-        docs = sample.get("documents", []) if sample else []
-        text = " ".join(docs)
-        arabic_chars = sum(1 for ch in text if "\u0600" <= ch <= "\u06FF")
-        return "ar" if arabic_chars > 30 else "en"
-    except Exception:
-        return "en"
-
-
-def rewrite_and_translate_query(llm: LocalLLM, history: list, current_q: str, doc_lang: str = "en") -> str:
-    """
-    يدمج إعادة صياغة أسئلة المتابعة + تصحيح الإملاء + مطابقة لغة البحث مع لغة المستند
-    في نداء واحد سريع لضمان أعلى دقة.
-    """
-    history_text = ""
-    if history:
-        recent = history[-4:]
-        history_text = "\n".join(
-            f"{'User' if m['role'] == 'user' else 'Assistant'}: {m['content'][:200]}"
-            for m in recent
-        )
-
-    lang_instruction = (
-        "3. Translate the final query into clear, concise English keywords/question to match English documents."
-        if doc_lang == "en"
-        else "3. Keep the final query in clear Modern Standard Arabic to match Arabic documents."
-    )
-
-    sys_prompt = (
-        "You are a fast search query optimizer for a RAG system.\n"
-        "1. Resolve pronouns or follow-up references using history (if any).\n"
-        "2. Fix spelling typos and informal wording.\n"
-        f"{lang_instruction}\n"
-        "Output ONLY the final optimized query with zero explanations."
-    )
-    user_prompt = (
-        f"History:\n{history_text}\n\nLatest Question: {current_q}"
-        if history_text
-        else f"Question: {current_q}"
-    )
-    try:
-        optimized = llm.generate(user_prompt, sys_prompt).strip()
-        return optimized if optimized else current_q
-    except Exception:
-        return current_q
-
-
 def inject_first_page_if_needed(store: ChromaStore, question: str, hits: list) -> list:
-    """يضمن وجود مقطع الصفحة 1 للأسئلة عن بيانات الوثيقة (المؤلفين، العنوان، الملخص...)."""
+    """يضمن وجود مقاطع الصفحة 1 (العنوان والمؤلفين والملخص) للأسئلة عن بيانات الوثيقة."""
     meta_keywords = [
         "author", "authors", "writer", "who wrote", "title", "abstract", "summary",
         "مؤلف", "مولف", "المؤلف", "المولف", "كاتب", "اسماء", "أسماء", "عنوان", "ملخص", "نبذة", "تاريخ", "يتكلم"
@@ -423,20 +373,22 @@ def inject_first_page_if_needed(store: ChromaStore, question: str, hits: list) -
     if not any(kw in q_low for kw in meta_keywords):
         return hits
 
-    if any(h.get("metadata", {}).get("page_number") == 1 for h in hits):
-        return hits
-
     try:
-        res = store.collection.get(where={"page_number": 1}, limit=1)
+        res = store.collection.get(where={"page_number": 1}, limit=3)
         docs = res.get("documents", [])
         metas = res.get("metadatas", [])
         if docs:
-            page1_hit = {
-                "text": docs[0],
-                "metadata": metas[0] if metas else {"source": "document", "page_number": 1},
-                "rerank_score": 1.0,
-            }
-            return [page1_hit] + hits[:-1]
+            existing_texts = {h.get("text", "") for h in hits}
+            page1_hits = []
+            for doc, meta in zip(docs, metas):
+                if doc not in existing_texts:
+                    page1_hits.append({
+                        "text": doc,
+                        "metadata": meta if meta else {"source": "document", "page_number": 1},
+                        "rerank_score": 1.0,
+                    })
+            if page1_hits:
+                return (page1_hits + hits)[:max(len(hits), 7)]
     except Exception:
         pass
     return hits
@@ -517,11 +469,7 @@ with st.sidebar:
         st.success(t["clear_db_done"])
         st.rerun()
 
-    st.divider()
-    st.subheader(t["sec_settings"])
-    # الإعدادات الافتراضية مطابقة لتقييم 100%
-    fast_mode = st.toggle(t["fast_mode"], value=False, help=t["fast_help"])
-    top_k = st.slider(t["top_k_label"], min_value=3, max_value=12, value=10)
+    top_k = 7
 
 # --- الواجهة الرئيسية ---
 st.markdown(
@@ -555,26 +503,27 @@ for msg in st.session_state.messages:
 prompt = st.chat_input(t["chat_placeholder"])
 
 if prompt:
-    doc_lang = detect_store_language(store)
-    search_query = rewrite_and_translate_query(llm, st.session_state.messages, prompt, doc_lang=doc_lang)
-
+    # 1. اعرض رسالة المستخدم فوراً بدون انتظار
     st.session_state.messages.append({"role": "user", "content": prompt})
     with st.chat_message("user", avatar=USER_AVATAR):
         st.markdown(prompt)
-        if search_query != prompt:
-            st.caption(f"*({t['rewritten_note'].format(q=search_query)})*")
 
     with st.chat_message("assistant", avatar=BOT_AVATAR):
         with st.spinner(t["spinner_answer"]):
+            # 2. استخدام السؤال مباشرة (النماذج متعددة اللغات + يمنع VRAM swapping)
+            search_query = prompt
+
+            # 3. بحث هجين + reranker على CUDA (candidate_k=30 مع top_k=7)
             hits = retriever.retrieve(
                 search_query,
                 top_k=top_k,
-                candidate_k=80,
-                use_query_expansion=not fast_mode,
-                llm=llm if not fast_mode else None,
+                candidate_k=30,
+                use_query_expansion=False,
+                llm=None,
             )
-            hits = inject_first_page_if_needed(store, f"{prompt} {search_query}", hits)
+            hits = inject_first_page_if_needed(store, prompt, hits)
 
+            # 4. توليد الإجابة (نداء واحد فقط لـ Ollama)
             user_prompt = build_user_prompt(prompt, hits)
             answer = llm.generate(user_prompt, SYSTEM_PROMPT)
 

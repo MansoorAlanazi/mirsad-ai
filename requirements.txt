@@ -1,3 +1,6 @@
+fastapi
+uvicorn
+python-multipart
 pymupdf
 sentence-transformers
 chromadb
@@ -5,6 +8,3 @@ rank-bm25
 easyocr
 requests
 ollama
-streamlit
-pandas
-plotly

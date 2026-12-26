@@ -1,0 +1,1322 @@
+[
+  {
+    "id": 1,
+    "cat": "meta",
+    "question": "Who are the authors of this paper?",
+    "status": "PASS",
+    "missing": [],
+    "page_ok": true,
+    "notes": [
+      "أول كلمة أبطأ من 2ث"
+    ],
+    "answer": "The authors of this paper are Michele Tufano, Fábio Duarte, Martina Mazzarello, Javad Eshtiyagh, Carlo Ratti, and Guido Camps.",
+    "sources": [
+      {
+        "page": 1,
+        "score": 0.13
+      },
+      {
+        "page": 11,
+        "score": 0.024
+      },
+      {
+        "page": 11,
+        "score": 0.153
+      },
+      {
+        "page": 11,
+        "score": 0.203
+      },
+      {
+        "page": 12,
+        "score": 0.098
+      },
+      {
+        "page": 12,
+        "score": 0.159
+      }
+    ],
+    "first": 3.22,
+    "total": 3.87
+  },
+  {
+    "id": 2,
+    "cat": "meta",
+    "question": "What is the DOI of this paper?",
+    "status": "PASS",
+    "missing": [],
+    "page_ok": false,
+    "notes": [],
+    "answer": "The DOI of this paper is 10.1038/s41598-025-08098-9.",
+    "sources": [
+      {
+        "page": 3,
+        "score": 0.286
+      },
+      {
+        "page": 7,
+        "score": 0.292
+      },
+      {
+        "page": 8,
+        "score": 0.32
+      },
+      {
+        "page": 11,
+        "score": 0.374
+      },
+      {
+        "page": 12,
+        "score": 0.436
+      },
+      {
+        "page": 12,
+        "score": 0.386
+      }
+    ],
+    "first": 1.99,
+    "total": 2.51
+  },
+  {
+    "id": 3,
+    "cat": "meta",
+    "question": "When was the paper received, accepted and published online?",
+    "status": "PASS",
+    "missing": [],
+    "page_ok": true,
+    "notes": [
+      "أول كلمة أبطأ من 2ث"
+    ],
+    "answer": "The paper was received on 29 January 2025, accepted on 19 June 2025, and published online on 08 July 2025.",
+    "sources": [
+      {
+        "page": 4,
+        "score": 0.009
+      },
+      {
+        "page": 7,
+        "score": 0.003
+      },
+      {
+        "page": 8,
+        "score": 0.002
+      },
+      {
+        "page": 10,
+        "score": 0.388
+      },
+      {
+        "page": 11,
+        "score": 0.338
+      },
+      {
+        "page": 11,
+        "score": 0.019
+      }
+    ],
+    "first": 2.1,
+    "total": 2.77
+  },
+  {
+    "id": 4,
+    "cat": "meta",
+    "question": "What is the corresponding author's email?",
+    "status": "PASS",
+    "missing": [],
+    "page_ok": true,
+    "notes": [
+      "أول كلمة أبطأ من 2ث"
+    ],
+    "answer": "The corresponding author's email is fduarte@mit.edu.",
+    "sources": [
+      {
+        "page": 2,
+        "score": 0.033
+      },
+      {
+        "page": 3,
+        "score": -0.017
+      },
+      {
+        "page": 10,
+        "score": 0.001
+      },
+      {
+        "page": 11,
+        "score": 0.0
+      },
+      {
+        "page": 11,
+        "score": 0.001
+      },
+      {
+        "page": 11,
+        "score": 0.002
+      }
+    ],
+    "first": 2.3,
+    "total": 2.53
+  },
+  {
+    "id": 5,
+    "cat": "meta",
+    "question": "ما هو معرّف DOI لمجموعة البيانات؟",
+    "status": "PASS",
+    "missing": [],
+    "page_ok": true,
+    "notes": [
+      "أول كلمة أبطأ من 2ث"
+    ],
+    "answer": "معرّف DOI لمجموعة البيانات هو 10.6084/m9.figshare.28302494.v1.",
+    "sources": [
+      {
+        "page": 3,
+        "score": 0.001
+      },
+      {
+        "page": 4,
+        "score": 0.001
+      },
+      {
+        "page": 10,
+        "score": 0.002
+      },
+      {
+        "page": 10,
+        "score": -0.048
+      },
+      {
+        "page": 11,
+        "score": 0.001
+      },
+      {
+        "page": 11,
+        "score": 0.001
+      }
+    ],
+    "first": 2.58,
+    "total": 3.2
+  },
+  {
+    "id": 6,
+    "cat": "table",
+    "question": "What percentage of foods were found in the database for London, Dubai and Boston?",
+    "status": "PASS",
+    "missing": [],
+    "page_ok": true,
+    "notes": [
+      "أول كلمة أبطأ من 2ث"
+    ],
+    "answer": "For London, 56.1% of the foods were found in the database.\nFor Dubai, 41.7% of the foods were found in the database.\nFor Boston, 71.1% of the foods were found in the database.",
+    "sources": [
+      {
+        "page": 4,
+        "score": 0.998
+      },
+      {
+        "page": 4,
+        "score": 0.998
+      },
+      {
+        "page": 6,
+        "score": 0.948
+      },
+      {
+        "page": 7,
+        "score": 0.902
+      },
+      {
+        "page": 8,
+        "score": 0.928
+      },
+      {
+        "page": 8,
+        "score": 0.951
+      }
+    ],
+    "first": 2.52,
+    "total": 3.41
+  },
+  {
+    "id": 7,
+    "cat": "table",
+    "question": "In London, what are the dietary fibers coefficient and p-value for obesity?",
+    "status": "PASS",
+    "missing": [],
+    "page_ok": true,
+    "notes": [
+      "أول كلمة أبطأ من 2ث"
+    ],
+    "answer": "In London, the dietary fibers coefficient is -2.5392 and the p-value is 0.001.",
+    "sources": [
+      {
+        "page": 2,
+        "score": 0.855
+      },
+      {
+        "page": 6,
+        "score": 0.993
+      },
+      {
+        "page": 6,
+        "score": 0.943
+      },
+      {
+        "page": 6,
+        "score": 0.766
+      },
+      {
+        "page": 5,
+        "score": 0.929
+      },
+      {
+        "page": 7,
+        "score": 0.962
+      }
+    ],
+    "first": 3.45,
+    "total": 3.89
+  },
+  {
+    "id": 8,
+    "cat": "table",
+    "question": "In Boston, what are the potassium coefficient and p-value for obesity?",
+    "status": "GENERATION",
+    "missing": [
+      "2.7189",
+      "0.002"
+    ],
+    "page_ok": true,
+    "notes": [],
+    "answer": "In Boston, the potassium coefficient is -1.9207 and the p-value is 0.006.",
+    "sources": [
+      {
+        "page": 2,
+        "score": 0.269
+      },
+      {
+        "page": 6,
+        "score": 0.586
+      },
+      {
+        "page": 6,
+        "score": 0.986
+      },
+      {
+        "page": 6,
+        "score": 0.936
+      },
+      {
+        "page": 5,
+        "score": 0.763
+      },
+      {
+        "page": 7,
+        "score": 0.774
+      }
+    ],
+    "first": 0.71,
+    "total": 1.13
+  },
+  {
+    "id": 9,
+    "cat": "table",
+    "question": "In London, what is the potassium coefficient for obesity?",
+    "status": "PASS",
+    "missing": [],
+    "page_ok": true,
+    "notes": [
+      "أول كلمة أبطأ من 2ث"
+    ],
+    "answer": "The potassium coefficient for obesity in London is -1.9207. Document: sample.pdf, Table 2.",
+    "sources": [
+      {
+        "page": 3,
+        "score": 0.102
+      },
+      {
+        "page": 4,
+        "score": 0.919
+      },
+      {
+        "page": 6,
+        "score": 0.969
+      },
+      {
+        "page": 6,
+        "score": 0.404
+      },
+      {
+        "page": 5,
+        "score": 0.424
+      },
+      {
+        "page": 7,
+        "score": 0.455
+      }
+    ],
+    "first": 2.27,
+    "total": 2.67
+  },
+  {
+    "id": 10,
+    "cat": "table",
+    "question": "What is the coefficient of dietary fibers when predicting housing prices in London?",
+    "status": "PASS",
+    "missing": [],
+    "page_ok": true,
+    "notes": [],
+    "answer": "The coefficient of dietary fibers when predicting housing prices in London is 124.2368. This value is derived from Table 4 in the document, which provides regression results for predictors of housing prices in London.",
+    "sources": [
+      {
+        "page": 6,
+        "score": 0.993
+      },
+      {
+        "page": 4,
+        "score": 0.943
+      },
+      {
+        "page": 5,
+        "score": 0.805
+      },
+      {
+        "page": 6,
+        "score": 0.972
+      },
+      {
+        "page": 7,
+        "score": 0.923
+      },
+      {
+        "page": 8,
+        "score": 0.971
+      }
+    ],
+    "first": 1.79,
+    "total": 2.53
+  },
+  {
+    "id": 11,
+    "cat": "table",
+    "question": "In Boston, what is the Meal Balance Index coefficient for home values?",
+    "status": "PASS",
+    "missing": [],
+    "page_ok": true,
+    "notes": [
+      "أول كلمة أبطأ من 2ث"
+    ],
+    "answer": "The Meal Balance Index coefficient for home values in Boston is -75,170. This value is derived from Table 5 in the document.",
+    "sources": [
+      {
+        "page": 6,
+        "score": 0.886
+      },
+      {
+        "page": 6,
+        "score": 0.572
+      },
+      {
+        "page": 7,
+        "score": 0.932
+      },
+      {
+        "page": 7,
+        "score": 0.882
+      },
+      {
+        "page": 8,
+        "score": 0.885
+      },
+      {
+        "page": 8,
+        "score": 0.466
+      }
+    ],
+    "first": 2.49,
+    "total": 2.98
+  },
+  {
+    "id": 12,
+    "cat": "table",
+    "question": "What is the p-value of dietary fibers for rental prices in Dubai?",
+    "status": "PASS",
+    "missing": [],
+    "page_ok": true,
+    "notes": [
+      "أول كلمة أبطأ من 2ث"
+    ],
+    "answer": "The p-value of dietary fibers for rental prices in Dubai is 0.21. This value is found in Table 6 of the document, which provides regression results for predictors of rental prices in Dubai.",
+    "sources": [
+      {
+        "page": 2,
+        "score": 0.892
+      },
+      {
+        "page": 6,
+        "score": 0.921
+      },
+      {
+        "page": 7,
+        "score": 0.991
+      },
+      {
+        "page": 7,
+        "score": 0.941
+      },
+      {
+        "page": 8,
+        "score": 0.7
+      },
+      {
+        "page": 8,
+        "score": 0.962
+      }
+    ],
+    "first": 2.09,
+    "total": 2.76
+  },
+  {
+    "id": 13,
+    "cat": "table",
+    "question": "What is the weekly income coefficient for obesity in London?",
+    "status": "PASS",
+    "missing": [],
+    "page_ok": true,
+    "notes": [],
+    "answer": "The weekly income coefficient for obesity in London is -1.2446. This value is derived from Table 7 in the document, which provides regression results for neighborhood socioeconomic predictors of obesity in London.",
+    "sources": [
+      {
+        "page": 6,
+        "score": 0.599
+      },
+      {
+        "page": 5,
+        "score": 0.195
+      },
+      {
+        "page": 7,
+        "score": 0.991
+      },
+      {
+        "page": 7,
+        "score": 0.941
+      },
+      {
+        "page": 6,
+        "score": 0.723
+      },
+      {
+        "page": 8,
+        "score": 0.49
+      }
+    ],
+    "first": 1.01,
+    "total": 1.68
+  },
+  {
+    "id": 14,
+    "cat": "text",
+    "question": "What is the adjusted R-squared of the Boston socioeconomic obesity model?",
+    "status": "PASS",
+    "missing": [],
+    "page_ok": true,
+    "notes": [],
+    "answer": "The adjusted R-squared of the Boston socioeconomic obesity model is 0.145. Document: sample.pdf, Page: 7",
+    "sources": [
+      {
+        "page": 5,
+        "score": 0.928
+      },
+      {
+        "page": 7,
+        "score": 0.938
+      },
+      {
+        "page": 6,
+        "score": 0.988
+      },
+      {
+        "page": 7,
+        "score": 0.952
+      },
+      {
+        "page": 8,
+        "score": 0.918
+      },
+      {
+        "page": 8,
+        "score": 0.932
+      }
+    ],
+    "first": 0.89,
+    "total": 1.33
+  },
+  {
+    "id": 15,
+    "cat": "text",
+    "question": "What are the R-squared values for the housing price models in London, Boston and the rental model in Dubai?",
+    "status": "PASS",
+    "missing": [],
+    "page_ok": true,
+    "notes": [],
+    "answer": "The R-squared values for the housing price models in London, Boston, and the rental model in Dubai are as follows:\n\n- London: 0.703\n- Boston: 0.725\n- Dubai: 0.046\n\nThese values are taken from Table 5 and Table 6 in the document.",
+    "sources": [
+      {
+        "page": 5,
+        "score": 0.42
+      },
+      {
+        "page": 6,
+        "score": 0.995
+      },
+      {
+        "page": 7,
+        "score": 0.945
+      },
+      {
+        "page": 6,
+        "score": 0.958
+      },
+      {
+        "page": 8,
+        "score": 0.988
+      },
+      {
+        "page": 8,
+        "score": 0.982
+      }
+    ],
+    "first": 1.09,
+    "total": 2.22
+  },
+  {
+    "id": 16,
+    "cat": "text",
+    "question": "Which area in Dubai showed the lowest average dietary fiber?",
+    "status": "PASS",
+    "missing": [],
+    "page_ok": true,
+    "notes": [],
+    "answer": "The Al Ttay area in Dubai showed the lowest average dietary fiber according to the study. Document: sample.pdf, Page: 9.",
+    "sources": [
+      {
+        "page": 2,
+        "score": 0.092
+      },
+      {
+        "page": 8,
+        "score": 0.094
+      },
+      {
+        "page": 8,
+        "score": 0.158
+      },
+      {
+        "page": 9,
+        "score": 0.998
+      },
+      {
+        "page": 9,
+        "score": 0.948
+      },
+      {
+        "page": 9,
+        "score": 0.092
+      }
+    ],
+    "first": 1.47,
+    "total": 1.93
+  },
+  {
+    "id": 17,
+    "cat": "text",
+    "question": "Which sentence transformer model was used to match dishes?",
+    "status": "PASS",
+    "missing": [],
+    "page_ok": true,
+    "notes": [],
+    "answer": "The sentence transformers model BAAI/bge-base-en-v1.5 was used to match dishes from restaurant menus and database entries.",
+    "sources": [
+      {
+        "page": 2,
+        "score": 0.001
+      },
+      {
+        "page": 8,
+        "score": 0.004
+      },
+      {
+        "page": 9,
+        "score": 0.009
+      },
+      {
+        "page": 10,
+        "score": 0.98
+      },
+      {
+        "page": 10,
+        "score": 0.93
+      },
+      {
+        "page": 10,
+        "score": 0.006
+      }
+    ],
+    "first": 0.81,
+    "total": 1.23
+  },
+  {
+    "id": 18,
+    "cat": "text",
+    "question": "Which GPU was used?",
+    "status": "PASS",
+    "missing": [],
+    "page_ok": true,
+    "notes": [],
+    "answer": "The NVIDIA RTX A5500 Laptop GPU was used for encoding dishes and database entries using sentence transformers.",
+    "sources": [
+      {
+        "page": 9,
+        "score": 0.0
+      },
+      {
+        "page": 10,
+        "score": 0.594
+      },
+      {
+        "page": 10,
+        "score": 0.544
+      },
+      {
+        "page": 10,
+        "score": 0.0
+      },
+      {
+        "page": 10,
+        "score": 0.0
+      },
+      {
+        "page": 11,
+        "score": 0.0
+      }
+    ],
+    "first": 0.89,
+    "total": 1.25
+  },
+  {
+    "id": 19,
+    "cat": "text",
+    "question": "When were the online menus collected?",
+    "status": "PASS",
+    "missing": [],
+    "page_ok": true,
+    "notes": [],
+    "answer": "The online menus were collected during the summer of 2023. Document: sample.pdf, Page: 9",
+    "sources": [
+      {
+        "page": 4,
+        "score": 0.129
+      },
+      {
+        "page": 9,
+        "score": 0.709
+      },
+      {
+        "page": 9,
+        "score": 0.659
+      },
+      {
+        "page": 10,
+        "score": 0.479
+      },
+      {
+        "page": 10,
+        "score": 0.528
+      },
+      {
+        "page": 11,
+        "score": 0.326
+      }
+    ],
+    "first": 1.73,
+    "total": 2.11
+  },
+  {
+    "id": 20,
+    "cat": "back",
+    "question": "Which food delivery platforms were the data sourced from?",
+    "status": "PASS",
+    "missing": [],
+    "page_ok": true,
+    "notes": [],
+    "answer": "The data were sourced from the following food delivery platforms: Grubhub, JustEat, UberEats, Talabat, and Deliveroo.",
+    "sources": [
+      {
+        "page": 1,
+        "score": 0.829
+      },
+      {
+        "page": 4,
+        "score": 0.887
+      },
+      {
+        "page": 7,
+        "score": 0.848
+      },
+      {
+        "page": 9,
+        "score": 0.863
+      },
+      {
+        "page": 12,
+        "score": 0.966
+      },
+      {
+        "page": 12,
+        "score": 0.916
+      }
+    ],
+    "first": 1.8,
+    "total": 2.26
+  },
+  {
+    "id": 21,
+    "cat": "back",
+    "question": "What is the grant number?",
+    "status": "PASS",
+    "missing": [],
+    "page_ok": true,
+    "notes": [],
+    "answer": "The grant number mentioned in the document is PROJ-01041/Province of Gelderland -Op Oost -EFRO InToEat.",
+    "sources": [
+      {
+        "page": 7,
+        "score": 0.0
+      },
+      {
+        "page": 8,
+        "score": 0.0
+      },
+      {
+        "page": 10,
+        "score": 0.0
+      },
+      {
+        "page": 11,
+        "score": 0.001
+      },
+      {
+        "page": 11,
+        "score": 0.018
+      },
+      {
+        "page": 12,
+        "score": -0.032
+      }
+    ],
+    "first": 0.98,
+    "total": 1.48
+  },
+  {
+    "id": 22,
+    "cat": "back",
+    "question": "Do the authors declare any competing interests?",
+    "status": "PASS",
+    "missing": [],
+    "page_ok": true,
+    "notes": [],
+    "answer": "The authors declare no competing interests.",
+    "sources": [
+      {
+        "page": 8,
+        "score": 0.0
+      },
+      {
+        "page": 11,
+        "score": 0.0
+      },
+      {
+        "page": 11,
+        "score": 0.014
+      },
+      {
+        "page": 12,
+        "score": 0.001
+      },
+      {
+        "page": 12,
+        "score": 0.918
+      },
+      {
+        "page": 12,
+        "score": 0.868
+      }
+    ],
+    "first": 0.96,
+    "total": 1.07
+  },
+  {
+    "id": 23,
+    "cat": "arabic",
+    "question": "من هم مؤلفو الورقة؟",
+    "status": "PASS",
+    "missing": [],
+    "page_ok": false,
+    "notes": [],
+    "answer": "مؤلفو الورقة هم: ميشيل تفانو، فابيو دوارت، مارينا مازاريلو، جavad اشتياغ، كارلو راتي، وغيدو كامبس.",
+    "sources": [
+      {
+        "page": 4,
+        "score": 0.0
+      },
+      {
+        "page": 10,
+        "score": 0.0
+      },
+      {
+        "page": 11,
+        "score": 0.0
+      },
+      {
+        "page": 11,
+        "score": -0.05
+      },
+      {
+        "page": 11,
+        "score": 0.0
+      },
+      {
+        "page": 12,
+        "score": 0.0
+      }
+    ],
+    "first": 1.08,
+    "total": 1.94
+  },
+  {
+    "id": 24,
+    "cat": "arabic",
+    "question": "كم معامل الألياف الغذائية وقيمة p للسمنة في بوسطن؟",
+    "status": "PASS",
+    "missing": [],
+    "page_ok": true,
+    "notes": [
+      "أول كلمة أبطأ من 2ث"
+    ],
+    "answer": "معامل الألياف الغذائية هو -3.046، وقيمة p هي 0.004 للسمنة في بوسطن.",
+    "sources": [
+      {
+        "page": 6,
+        "score": 0.544
+      },
+      {
+        "page": 6,
+        "score": 0.494
+      },
+      {
+        "page": 5,
+        "score": 0.036
+      },
+      {
+        "page": 7,
+        "score": 0.315
+      },
+      {
+        "page": 7,
+        "score": 0.095
+      },
+      {
+        "page": 8,
+        "score": 0.042
+      }
+    ],
+    "first": 2.69,
+    "total": 3.23
+  },
+  {
+    "id": 25,
+    "cat": "arabic",
+    "question": "ما هي منصات التوصيل التي أُخذت منها البيانات؟",
+    "status": "RETRIEVAL",
+    "missing": [
+      "Talabat|طلبات",
+      "Deliveroo|ديليفرو"
+    ],
+    "page_ok": false,
+    "notes": [],
+    "answer": "الوثيقة لا تذكر بشكل مباشر منصات التوصيل التي تم الحصول على البيانات منها.",
+    "sources": [
+      {
+        "page": 4,
+        "score": 0.099
+      },
+      {
+        "page": 7,
+        "score": 0.116
+      },
+      {
+        "page": 8,
+        "score": 0.155
+      },
+      {
+        "page": 9,
+        "score": 0.109
+      },
+      {
+        "page": 10,
+        "score": 0.315
+      },
+      {
+        "page": 10,
+        "score": 0.265
+      }
+    ],
+    "first": 1.58,
+    "total": 1.91
+  },
+  {
+    "id": 26,
+    "cat": "arabic",
+    "question": "ما المنطقة في دبي التي سجلت أقل متوسط للألياف؟",
+    "status": "PASS",
+    "missing": [],
+    "page_ok": true,
+    "notes": [],
+    "answer": "المنطقة في دبي التي سجلت أقل متوسط للألياف هي منطقة Al Ttay.",
+    "sources": [
+      {
+        "page": 3,
+        "score": 0.001
+      },
+      {
+        "page": 8,
+        "score": 0.001
+      },
+      {
+        "page": 8,
+        "score": 0.002
+      },
+      {
+        "page": 9,
+        "score": 0.482
+      },
+      {
+        "page": 9,
+        "score": 0.432
+      },
+      {
+        "page": 9,
+        "score": 0.019
+      }
+    ],
+    "first": 1.52,
+    "total": 1.88
+  },
+  {
+    "id": 27,
+    "cat": "none",
+    "question": "What was the total budget of the study in US dollars?",
+    "status": "PASS",
+    "missing": [],
+    "page_ok": true,
+    "notes": [],
+    "answer": "The document does not mention the total budget of the study in US dollars.",
+    "sources": [
+      {
+        "page": 3,
+        "score": 0.001
+      },
+      {
+        "page": 4,
+        "score": 0.002
+      },
+      {
+        "page": 8,
+        "score": 0.001
+      },
+      {
+        "page": 8,
+        "score": 0.001
+      },
+      {
+        "page": 12,
+        "score": 0.002
+      },
+      {
+        "page": 12,
+        "score": -0.048
+      }
+    ],
+    "first": 1.82,
+    "total": 2.06
+  },
+  {
+    "id": 28,
+    "cat": "none",
+    "question": "What is the obesity rate in Riyadh according to the paper?",
+    "status": "PASS",
+    "missing": [],
+    "page_ok": true,
+    "notes": [],
+    "answer": "The document does not mention the obesity rate in Riyadh.",
+    "sources": [
+      {
+        "page": 2,
+        "score": 0.036
+      },
+      {
+        "page": 2,
+        "score": -0.014
+      },
+      {
+        "page": 3,
+        "score": 0.012
+      },
+      {
+        "page": 6,
+        "score": 0.029
+      },
+      {
+        "page": 8,
+        "score": 0.019
+      },
+      {
+        "page": 11,
+        "score": 0.035
+      }
+    ],
+    "first": 1.53,
+    "total": 1.71
+  },
+  {
+    "id": 29,
+    "cat": "none",
+    "question": "How many participants were interviewed?",
+    "status": "PASS",
+    "missing": [],
+    "page_ok": true,
+    "notes": [],
+    "answer": "The document does not mention the number of participants interviewed.",
+    "sources": [
+      {
+        "page": 7,
+        "score": 0.008
+      },
+      {
+        "page": 8,
+        "score": 0.008
+      },
+      {
+        "page": 8,
+        "score": -0.042
+      },
+      {
+        "page": 8,
+        "score": 0.005
+      },
+      {
+        "page": 10,
+        "score": 0.003
+      },
+      {
+        "page": 11,
+        "score": 0.006
+      }
+    ],
+    "first": 1.65,
+    "total": 1.82
+  },
+  {
+    "id": 30,
+    "cat": "none",
+    "question": "كم بلغت تكلفة جمع البيانات؟",
+    "status": "PASS",
+    "missing": [],
+    "page_ok": true,
+    "notes": [],
+    "answer": "الوثيقة لا تقدم معلومات حول تكلفة جمع البيانات.",
+    "sources": [
+      {
+        "page": 4,
+        "score": 0.001
+      },
+      {
+        "page": 3,
+        "score": 0.001
+      },
+      {
+        "page": 8,
+        "score": -0.049
+      },
+      {
+        "page": 8,
+        "score": 0.001
+      },
+      {
+        "page": 9,
+        "score": 0.001
+      },
+      {
+        "page": 11,
+        "score": 0.0
+      }
+    ],
+    "first": 1.56,
+    "total": 1.81
+  },
+  {
+    "id": 31,
+    "cat": "table",
+    "question": "In Boston, what is the nutrient-rich score coefficient for home values?",
+    "status": "PASS",
+    "missing": [],
+    "page_ok": true,
+    "notes": [],
+    "answer": "The nutrient-rich score coefficient for home values in Boston is 144,100. This value can be found in Table 5, which provides regression results for predictors of housing prices in Boston.",
+    "sources": [
+      {
+        "page": 6,
+        "score": 0.911
+      },
+      {
+        "page": 6,
+        "score": 0.342
+      },
+      {
+        "page": 7,
+        "score": 0.969
+      },
+      {
+        "page": 7,
+        "score": 0.919
+      },
+      {
+        "page": 7,
+        "score": 0.284
+      },
+      {
+        "page": 8,
+        "score": 0.861
+      }
+    ],
+    "first": 1.69,
+    "total": 2.36
+  },
+  {
+    "id": 32,
+    "cat": "table",
+    "question": "What are the p-values of income and home values for obesity in Boston?",
+    "status": "PASS",
+    "missing": [],
+    "page_ok": true,
+    "notes": [],
+    "answer": "The p-values for income and home values for obesity in Boston are as follows:\n- Income: p-value = 0.233\n- Home values: p-value = 0.223\n\nDocument: sample.pdf\nPage: 7-7, 8-8",
+    "sources": [
+      {
+        "page": 6,
+        "score": 0.862
+      },
+      {
+        "page": 7,
+        "score": 0.923
+      },
+      {
+        "page": 7,
+        "score": 0.973
+      },
+      {
+        "page": 6,
+        "score": 0.968
+      },
+      {
+        "page": 8,
+        "score": 0.794
+      },
+      {
+        "page": 8,
+        "score": 0.879
+      }
+    ],
+    "first": 1.59,
+    "total": 2.52
+  },
+  {
+    "id": 33,
+    "cat": "back",
+    "question": "Is the code publicly available?",
+    "status": "PASS",
+    "missing": [],
+    "page_ok": true,
+    "notes": [],
+    "answer": "The code will be made available upon reasonable request.",
+    "sources": [
+      {
+        "page": 9,
+        "score": 0.008
+      },
+      {
+        "page": 9,
+        "score": 0.003
+      },
+      {
+        "page": 10,
+        "score": 0.001
+      },
+      {
+        "page": 10,
+        "score": 0.857
+      },
+      {
+        "page": 11,
+        "score": 0.807
+      },
+      {
+        "page": 11,
+        "score": 0.003
+      }
+    ],
+    "first": 1.89,
+    "total": 2.05
+  },
+  {
+    "id": 34,
+    "cat": "arabic",
+    "question": "متى نُشرت الورقة إلكترونياً؟",
+    "status": "PASS",
+    "missing": [],
+    "page_ok": true,
+    "notes": [
+      "أول كلمة أبطأ من 2ث"
+    ],
+    "answer": "نُشرت الورقة إلكترونياً في 08 يوليو 2025.",
+    "sources": [
+      {
+        "page": 3,
+        "score": 0.0
+      },
+      {
+        "page": 9,
+        "score": 0.0
+      },
+      {
+        "page": 10,
+        "score": 0.0
+      },
+      {
+        "page": 10,
+        "score": 0.0
+      },
+      {
+        "page": 11,
+        "score": -0.05
+      },
+      {
+        "page": 11,
+        "score": 0.0
+      }
+    ],
+    "first": 2.03,
+    "total": 2.41
+  }
+]

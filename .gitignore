@@ -7,6 +7,12 @@ __pycache__/
 # Project Data (keep local only)
 data/uploads/*
 data/chroma_db/*
+data/chroma_db_old/
+data/chroma_db_bak/
+data/chroma_db_sample1/
+data/test_chroma_db/
+data/cards/
+data/doc_cards.json
 !data/uploads/.gitkeep
 !data/chroma_db/.gitkeep
 
@@ -15,3 +21,5 @@ data/chroma_db/*
 .vscode/
 .DS_Store
 Thumbs.db
+*.log
+.env

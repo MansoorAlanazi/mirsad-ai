@@ -1,153 +1,141 @@
 import re
 from typing import Dict, List, Optional
+
 import torch
-from embeddings.embedding_model import EmbeddingModel
 from rank_bm25 import BM25Okapi
 from sentence_transformers import CrossEncoder
+
+from embeddings.embedding_model import EmbeddingModel
 from vectorstore.chroma_store import ChromaStore
+
+MAX_PER_PAGE = 3  # الجداول صارت مقاطع مستقلة، وقد تحوي الصفحة عدة جداول
 
 
 class Retriever:
-    """
-    باحث هجين موحّد يجمع بين:
-    1. البحث الدلالي (ChromaDB Vector Search)
-    2. البحث بالكلمات المفتاحية (BM25)
-    3. توسيع الاستعلام التلقائي (Query Expansion - 3 صياغات بديلة)
-    4. إعادة الترتيب الدقيق (Reranker: BAAI/bge-reranker-v2-m3)
-    """
-
     def __init__(
         self,
         embedding_model: EmbeddingModel,
         vector_store: ChromaStore,
-        reranker_model: str = "BAAI/bge-reranker-v2-m3",
+        reranker_model: str = "BAAI/bge-reranker-v2-m3",  # متعدد اللغات؛ للرجوع: BAAI/bge-reranker-base
     ):
         self.embedding_model = embedding_model
         self.vector_store = vector_store
+        self.multilingual = "v2-m3" in reranker_model
+        self.doc_lang = "en"
         self._build_bm25_index()
 
         device = "cuda" if torch.cuda.is_available() else "cpu"
-        print(f"جاري تحميل نموذج الـ Reranker: {reranker_model} على ({device}) ...")
-        self.reranker = CrossEncoder(reranker_model, device=device)
-        print("تم تحميل الـ Reranker بنجاح!")
+        model_kwargs = {"torch_dtype": torch.float16} if device == "cuda" else {}
+        self.reranker = CrossEncoder(
+            reranker_model, device=device, max_length=1024 if self.multilingual else 512, model_kwargs=model_kwargs
+        )
 
     def _tokenize(self, text: str) -> List[str]:
-        return re.findall(r"\w+", text.lower())
+        return re.findall(r"[a-z0-9]+(?:[./_-][a-z0-9]+)*|[\u0600-\u06FF]+", text.lower())
+
+    def _is_arabic(self, text: str) -> bool:
+        arabic = sum(1 for ch in text if "\u0600" <= ch <= "\u06FF")
+        return arabic > max(2, len(text) * 0.15)
+
+    def _is_boilerplate(self, text: str) -> bool:
+        lower = text.lower()
+        markers = ("competing interests", "creative commons licence", "creative commons license",
+                   "reprints and permissions", "publisher-authenticated")
+        return any(m in lower for m in markers)
 
     def _build_bm25_index(self) -> None:
-        all_data = self.vector_store.collection.get(
-            include=["documents", "metadatas"]
-        )
+        data = self.vector_store.collection.get(include=["documents", "metadatas"])
         self.all_docs = []
-        if all_data and all_data.get("ids"):
-            for i in range(len(all_data["ids"])):
-                self.all_docs.append({
-                    "id": all_data["ids"][i],
-                    "text": all_data["documents"][i],
-                    "metadata": all_data["metadatas"][i],
-                })
+        for i, doc_id in enumerate((data or {}).get("ids") or []):
+            meta = dict(data["metadatas"][i] or {})
+            meta.setdefault("chunk_index", i)
+            self.all_docs.append({"id": doc_id, "text": data["documents"][i], "metadata": meta})
+
+        self.by_source_order: Dict[str, List[Dict]] = {}
+        for doc in self.all_docs:
+            src = doc["metadata"].get("source", "document.pdf")
+            self.by_source_order.setdefault(src, []).append(doc)
+        for docs in self.by_source_order.values():
+            docs.sort(key=lambda d: d["metadata"].get("chunk_index", 0))
 
         if self.all_docs:
-            tokenized_corpus = [self._tokenize(d["text"]) for d in self.all_docs]
-            self.bm25 = BM25Okapi(tokenized_corpus)
+            sample = " ".join(d["text"] for d in self.all_docs[:5])
+            self.doc_lang = "ar" if self._is_arabic(sample) else "en"
+            self.bm25 = BM25Okapi([self._tokenize(d["text"]) for d in self.all_docs])
         else:
             self.bm25 = None
 
-    def _expand_query(self, query: str, llm) -> List[str]:
-        """يولّد 3 صياغات بديلة للسؤال لإصابة المرادفات وأسماء الكيانات ومصادر البيانات."""
-        system_prompt = (
-            "You are a precision search query optimizer for a document RAG system. "
-            "Given a user question (in Arabic or English), output EXACTLY 3 short alternative search queries in English. "
-            "Cover: (1) direct keywords & synonyms, "
-            "(2) likely entity/tool/platform/source phrasing used in research papers (e.g., 'data were sourced from', 'libraries used', 'methods'), "
-            "(3) alternative phrasing that might appear in appendices, tables, or acknowledgements. "
-            "Do NOT explain anything. Output one query per line."
-        )
-        user_prompt = f"User question: {query}"
-        try:
-            raw = llm.generate(user_prompt, system_prompt).strip()
-            lines = [
-                re.sub(r"^[\d\-\*\.\s]+", "", line).strip()
-                for line in raw.splitlines()
-                if line.strip()
-            ]
-            return [q for q in lines[:3] if q]
-        except Exception:
-            return []
-
-    def _search_single_query(self, query: str, effective_k: int) -> List[Dict]:
-        """ينفذ بحثاً هجيناً (Vector + BM25) لاستعلام واحد."""
-        query_vector = self.embedding_model.embed_query(query)
+    def _search(self, query: str, k: int) -> List[Dict]:
         vector_hits = self.vector_store.search(
-            query_embedding=query_vector,
-            top_k=effective_k,
-            section_filter=None,
+            query_embedding=self.embedding_model.embed_query(query), top_k=k, section_filter=None
         )
+        # BM25 يعمل لكل اللغات: عدم التطابق يعطي صفراً ويُستبعد (مهم عند وجود ملفات بلغتين)
+        if self.bm25 is None:
+            return vector_hits
 
-        bm25_hits = []
-        if self.bm25:
-            tokenized_query = self._tokenize(query)
-            scores = self.bm25.get_scores(tokenized_query)
-            top_indices = sorted(
-                range(len(scores)), key=lambda i: scores[i], reverse=True
-            )[:effective_k]
-            for idx in top_indices:
-                if scores[idx] > 0:
-                    bm25_hits.append(self.all_docs[idx])
+        scores = self.bm25.get_scores(self._tokenize(query))
+        top = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)[:k]
+        bm25_hits = [self.all_docs[i] for i in top if scores[i] > 0]
 
-        results = list(vector_hits)
-        seen_ids = {h["id"] for h in vector_hits}
-        for hit in bm25_hits:
-            if hit["id"] not in seen_ids:
-                hit_copy = dict(hit)
-                hit_copy["distance"] = 0.0
-                results.append(hit_copy)
-                seen_ids.add(hit["id"])
-        return results
+        rrf: Dict[str, float] = {}
+        doc_map: Dict[str, Dict] = {}
+        for hits in (vector_hits, bm25_hits):
+            for rank, hit in enumerate(hits):
+                doc_map.setdefault(hit["id"], dict(hit))
+                rrf[hit["id"]] = rrf.get(hit["id"], 0.0) + 1.0 / (60 + rank + 1)
+        return [doc_map[i] for i in sorted(rrf, key=rrf.get, reverse=True)[:k]]
+
+    def _expand_neighbors(self, selected: List[Dict], max_extra: int = 1) -> List[Dict]:
+        ids = {d["id"] for d in selected}
+        extras: List[Dict] = []
+        for doc in selected[:2]:
+            order = self.by_source_order.get(doc["metadata"].get("source", "document.pdf"), [])
+            pos = next((i for i, d in enumerate(order) if d["id"] == doc["id"]), None)
+            if pos is None:
+                continue
+            for n in (pos + 1, pos - 1):
+                if len(extras) < max_extra and 0 <= n < len(order) and order[n]["id"] not in ids:
+                    extras.append({**order[n], "rerank_score": doc["rerank_score"] - 0.05})
+                    ids.add(order[n]["id"])
+        return sorted(selected + extras, key=lambda d: (d["metadata"].get("source", ""),
+                                                        d["metadata"].get("chunk_index", 0)))
 
     def retrieve(
         self,
         query: str,
-        top_k: int = 10,
-        candidate_k: int = 80,
-        use_query_expansion: bool = True,
+        top_k: int = 4,
+        candidate_k: int = 24,
+        use_query_expansion: bool = False,
         llm: Optional[object] = None,
     ) -> List[Dict]:
         if not self.all_docs:
             return []
-
-        effective_k = min(candidate_k, len(self.all_docs))
-
-        queries = [query]
-        if use_query_expansion and llm is not None:
-            extra_queries = self._expand_query(query, llm)
-            queries.extend(extra_queries)
-
-        # دمج المرشحين من كل الاستعلامات بدون تكرار
-        candidates_map: Dict[str, Dict] = {}
-        for q in queries:
-            hits = self._search_single_query(q, effective_k)
-            for hit in hits:
-                if hit["id"] not in candidates_map:
-                    candidates_map[hit["id"]] = hit
-
-        candidates = list(candidates_map.values())
+        candidates = self._search(query, min(candidate_k, len(self.all_docs)))
         if not candidates:
             return []
 
-        # تقييم كل مقطع بأعلى درجة يحققها مع السؤال الأصلي أو الاستعلامات البديلة
-        best_scores = [-999.0] * len(candidates)
-        for q in queries:
-            pairs = [[q, doc["text"]] for doc in candidates]
-            scores = self.reranker.predict(pairs, batch_size=32)
-            for idx, s in enumerate(scores):
-                if float(s) > best_scores[idx]:
-                    best_scores[idx] = float(s)
+        query_lang = "ar" if self._is_arabic(query) else "en"
+        asks_meta = any(k in query.lower() for k in
+                        ("reference", "citation", "license", "licence", "مرجع", "ترخيص"))
 
-        for doc, score in zip(candidates, best_scores):
-            doc["rerank_score"] = score
+        if query_lang != self.doc_lang and not self.multilingual:
+            scores = [max(0.0, 1.0 - float(d.get("distance", 1.0))) for d in candidates]
+        else:
+            with torch.inference_mode():
+                scores = self.reranker.predict([[query, d["text"]] for d in candidates], batch_size=16)
 
-        ranked_docs = sorted(
-            candidates, key=lambda d: d["rerank_score"], reverse=True
-        )[:top_k]
-        return ranked_docs
+        for doc, score in zip(candidates, scores):
+            penalty = 0.08 if not asks_meta and self._is_boilerplate(doc["text"]) else 0.0
+            doc["rerank_score"] = float(score) - penalty
+
+        counts: Dict[tuple, int] = {}
+        selected: List[Dict] = []
+        for doc in sorted(candidates, key=lambda d: d["rerank_score"], reverse=True):
+            key = (doc["metadata"].get("source"), doc["metadata"].get("page_number", -1))
+            if counts.get(key, 0) < MAX_PER_PAGE:
+                selected.append(doc)
+                counts[key] = counts.get(key, 0) + 1
+            if len(selected) >= top_k:
+                break
+
+        return self._expand_neighbors(selected)

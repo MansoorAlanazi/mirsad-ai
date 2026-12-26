@@ -5,17 +5,19 @@ from sentence_transformers import SentenceTransformer
 class EmbeddingModel:
     """
     مسؤول عن تحميل نموذج الـ Embedding وتحويل النصوص والأسئلة إلى متجهات رقمية.
+    يعمل بـ intfloat/multilingual-e5-base على CPU لسرعة عالية وتوفير مساحة VRAM لـ Ollama والـ Reranker.
     """
 
     def __init__(self, model_name: str = "intfloat/multilingual-e5-base"):
-        print(f"جاري تحميل نموذج الـ Embedding: {model_name} ...")
-        self.model = SentenceTransformer(model_name)
+        device = "cpu"
+        print(f"جاري تحميل نموذج الـ Embedding: {model_name} على ({device}) ...")
+        self.model = SentenceTransformer(model_name, device=device)
         print("تم تحميل النموذج بنجاح!")
 
     def embed_documents(self, texts: List[str]) -> List[List[float]]:
         """
         تحويل مقاطع المستندات (Chunks) إلى متجهات رقمية.
-        نضيف 'passage: ' في البداية لأن نموذج E5 يعطي دقة أعلى بهذه الطريقة.
+        نضيف 'passage: ' لأن نموذج E5 يعطي دقة أعلى بهذه الطريقة.
         """
         prefixed_texts = [f"passage: {text}" for text in texts]
         embeddings = self.model.encode(prefixed_texts, normalize_embeddings=True)
@@ -24,7 +26,7 @@ class EmbeddingModel:
     def embed_query(self, query: str) -> List[float]:
         """
         تحويل سؤال المستخدم إلى متجه رقمي.
-        نضيف 'query: ' في البداية لتمييز السؤال عن المستندات.
+        نضيف 'query: ' لتمييز السؤال عن المستندات.
         """
         embedding = self.model.encode(f"query: {query}", normalize_embeddings=True)
         return embedding.tolist()

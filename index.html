@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mirsad AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-app: #080c15;
+      --bg-sidebar: rgba(11, 16, 27, 0.96);
+      --bg-card: rgba(15, 23, 39, 0.80);
+      --bg-card-soft: rgba(30, 41, 59, 0.42);
+      --border: rgba(148, 163, 184, 0.14);
+      --border-accent: rgba(56, 189, 248, 0.28);
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --cyan: #38bdf8;
+      --sky: #7dd3fc;
+      --blue: #3b82f6;
+      --indigo: #6366f1;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-app);
+      background-image:
+        radial-gradient(at 10% 0%, rgba(56, 189, 248, 0.13) 0px, transparent 45%),
+        radial-gradient(at 90% 0%, rgba(99, 102, 241, 0.12) 0px, transparent 45%),
+        radial-gradient(at 50% 100%, rgba(14, 165, 233, 0.07) 0px, transparent 50%);
+      color: var(--text-primary);
+      height: 100vh;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      width: 315px;
+      min-width: 290px;
+      background: var(--bg-sidebar);
+      border-inline-end: 1px solid rgba(148, 163, 184, 0.12);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 18px;
+      gap: 16px;
+      overflow-y: auto;
+      backdrop-filter: blur(12px);
+    }
+
+    .lang-switch {
+      display: flex;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .lang-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: 'Cairo', 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn.active {
+      background: linear-gradient(135deg, #0ea5e9 0%, #3b82f6 55%, #6366f1 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.30);
+    }
+
+    .mirsad-brand-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      padding: 22px 14px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.45) 0%, rgba(15, 23, 42, 0.55) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      direction: ltr;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+    }
+
+    .mirsad-wordmark {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      background: linear-gradient(90deg, #ffffff 0%, #7dd3fc 50%, #818cf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .mirsad-sub {
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .divider {
+      height: 1px;
+      background: rgba(148, 163, 184, 0.12);
+      border: none;
+    }
+
+    .section-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .metric-card {
+      background: var(--bg-card-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .metric-label {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .metric-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--cyan);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .upload-box {
+      display: block;
+      border: 1.5px dashed rgba(56, 189, 248, 0.30);
+      background: rgba(15, 23, 42, 0.55);
+      border-radius: 14px;
+      padding: 14px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .upload-box:hover {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .upload-box.disabled {
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .upload-box input {
+      display: none;
+    }
+
+    .upload-box p {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 3px;
+    }
+
+    .upload-box span {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .upload-status {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--sky);
+      min-height: 20px;
+      text-align: center;
+    }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(56, 189, 248, 0.25);
+      border-top-color: var(--cyan);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .btn-secondary {
+      width: 100%;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.85) 0%, rgba(15, 23, 42, 0.92) 100%);
+      color: #e2e8f0;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 8px 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+      transition: all 0.22s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--cyan);
+      color: #ffffff;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.25);
+    }
+
+    .file-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .file-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-card-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      gap: 8px;
+    }
+
+    .file-info {
+      overflow: hidden;
+    }
+
+    .file-name {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      direction: ltr;
+    }
+
+    .file-meta {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .btn-delete {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.30);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .btn-delete:hover {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .chat-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 7%;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .mirsad-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      background: var(--bg-card);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 22px;
+      padding: 24px 30px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.30);
+    }
+
+    .mirsad-hero-content {
+      flex: 1;
+    }
+
+    .mirsad-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--sky);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 999px;
+      padding: 4px 13px;
+      margin-bottom: 10px;
+    }
+
+    .mirsad-hero-title {
+      font-size: 1.75rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: #ffffff;
+    }
+
+    .mirsad-hero-desc {
+      font-size: 0.96rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    .message {
+      display: flex;
+      gap: 14px;
+      border-radius: 18px;
+      padding: 16px 20px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+      transition: border-color 0.2s ease;
+    }
+
+    .message.user {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.16) 0%, rgba(30, 58, 138, 0.22) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+    }
+
+    .message.assistant {
+      background: rgba(17, 24, 39, 0.86);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-inline-start: 3px solid #38bdf8;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .msg-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .msg-text {
+      font-size: 0.98rem;
+      line-height: 1.8;
+      color: var(--text-primary);
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .msg-footer {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .btn-copy {
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.20);
+      color: var(--text-secondary);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-copy:hover {
+      border-color: var(--cyan);
+      color: #ffffff;
+    }
+
+    details.sources-expander {
+      background: rgba(8, 12, 21, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      border-radius: 12px;
+      margin-top: 10px;
+      overflow: hidden;
+    }
+
+    details.sources-expander summary {
+      padding: 9px 14px;
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--sky);
+      user-select: none;
+    }
+
+    .sources-content {
+      padding: 10px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-top: 1px solid rgba(56, 189, 248, 0.12);
+    }
+
+    .source-card {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .source-header {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--cyan);
+      margin-bottom: 4px;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .source-snippet {
+      font-size: 0.80rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .input-area {
+      padding: 16px 7% 20px;
+      background: #080c15;
+    }
+
+    .input-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background-color: #0d1b2e;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 14px;
+      padding: 8px 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      transition: border-color 0.2s ease;
+    }
+
+    .input-box:focus-within {
+      border-color: var(--cyan);
+    }
+
+    .input-box input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.96rem;
+      padding: 6px 4px;
+    }
+
+    .input-box input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .btn-send {
+      background: linear-gradient(135deg, #0ea5e9 0%, #3b82f6 55%, #6366f1 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 18px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-send:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-send:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="lang-switch">
+      <button class="lang-btn active" id="langArBtn" onclick="setLang('ar')">العربية</button>
+      <button class="lang-btn" id="langEnBtn" onclick="setLang('en')">English</button>
+    </div>
+
+    <div class="mirsad-brand-card">
+      <svg width="68" height="68" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="mMainGrad1" x1="12" y1="12" x2="68" y2="68" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#38BDF8"/><stop offset="50%" stop-color="#3B82F6"/><stop offset="100%" stop-color="#6366F1"/></linearGradient><linearGradient id="mGlassBg1" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#38BDF8" stop-opacity="0.24"/><stop offset="100%" stop-color="#6366F1" stop-opacity="0.14"/></linearGradient></defs><rect x="4" y="4" width="72" height="72" rx="22" fill="url(#mGlassBg1)" stroke="url(#mMainGrad1)" stroke-width="2"/><path d="M21 56V24L40 44L59 24V56" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 56V24L40 44L59 24V56" stroke="url(#mMainGrad1)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.65"/></svg>
+      <div class="mirsad-wordmark">Mirsad AI</div>
+      <div class="mirsad-sub" id="brandSub">مساعدك الذكي لقراءة وتحليل الملفات</div>
+    </div>
+
+    <hr class="divider" />
+
+    <div class="section-title">
+      <span id="secDocsTitle">إدارة الملفات</span>
+    </div>
+
+    <div class="metric-card">
+      <span class="metric-label" id="metricLabel">الأجزاء المحفوظة</span>
+      <span class="metric-value" id="chunksCount">0</span>
+    </div>
+
+    <label class="upload-box" id="uploadBox">
+      <input type="file" id="pdfInput" accept=".pdf" />
+      <p id="uploadLabelText">اختر ملف PDF من جهازك</p>
+      <span id="uploadSubText">يدعم العربية والإنجليزية + OCR</span>
+    </label>
+    <div class="upload-status" id="uploadStatus"></div>
+
+    <div class="file-list" id="fileList"></div>
+
+    <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding-top: 10px;">
+      <button class="btn-secondary" id="clearChatBtn" onclick="clearChat()">مسح المحادثة الحالية</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <section class="chat-scroll" id="chatContainer">
+      <div class="mirsad-hero" id="heroCard">
+        <div class="mirsad-hero-content">
+          <div class="mirsad-badge" id="heroBadge">عربي / إنجليزي • يدعم الملفات الممسوحة ضوئياً (OCR)</div>
+          <h1 class="mirsad-hero-title" id="heroTitle">مرحباً بك في Mirsad AI</h1>
+          <p class="mirsad-hero-desc" id="heroDesc">ارفع ملفات PDF (عادية أو صور ممسوحة ضوئياً) واسأل عنها مباشرة، وستحصل على إجابات دقيقة مع ذكر رقم الصفحة.</p>
+        </div>
+        <div class="mirsad-hero-logo-wrap">
+          <svg width="72" height="72" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="mMainGrad2" x1="12" y1="12" x2="68" y2="68" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#38BDF8"/><stop offset="50%" stop-color="#3B82F6"/><stop offset="100%" stop-color="#6366F1"/></linearGradient><linearGradient id="mGlassBg2" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#38BDF8" stop-opacity="0.24"/><stop offset="100%" stop-color="#6366F1" stop-opacity="0.14"/></linearGradient></defs><rect x="4" y="4" width="72" height="72" rx="22" fill="url(#mGlassBg2)" stroke="url(#mMainGrad2)" stroke-width="2"/><path d="M21 56V24L40 44L59 24V56" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 56V24L40 44L59 24V56" stroke="url(#mMainGrad2)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.65"/></svg>
+        </div>
+      </div>
+    </section>
+
+    <footer class="input-area">
+      <form class="input-box" id="chatForm">
+        <input
+          type="text"
+          id="questionInput"
+          placeholder="اكتب سؤالك عن الملف هنا (عربي أو إنجليزي)..."
+          autocomplete="off"
+        />
+        <button type="submit" class="btn-send" id="sendBtn">إرسال</button>
+      </form>
+    </footer>
+  </main>
+
+  <script>
+    const BOT_AVATAR = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><linearGradient id="ba" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#6366F1"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#ba)"/><path d="M10 28V12L20 22L30 12V28" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const USER_AVATAR = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#1E293B" stroke="#38BDF8" stroke-width="1.5"/><circle cx="20" cy="15.5" r="5.5" fill="#E2E8F0"/><path d="M10.5 30C11.5 24.5 15.2 22.5 20 22.5C24.8 22.5 28.5 24.5 29.5 30" fill="#E2E8F0"/></svg>`;
+    const ltrNumbers = (s) =>
+      s.replace(/(^|[\s=(:])([-−+]?\d+(?:[.,]\d+)*%?)/g, "$1\u2066$2\u2069");
+
+    const TEXTS = {
+      ar: {
+        dir: "rtl",
+        brandSub: "مساعدك الذكي لقراءة وتحليل الملفات",
+        secDocs: "إدارة الملفات",
+        metric: "الأجزاء المحفوظة",
+        uploadLabel: "اختر ملف PDF من جهازك",
+        uploadSub: "يدعم العربية والإنجليزية + OCR",
+        heroBadge: "عربي / إنجليزي • يدعم الملفات الممسوحة ضوئياً (OCR)",
+        heroTitle: "مرحباً بك في Mirsad AI",
+        heroDesc: "ارفع ملفات PDF (عادية أو صور ممسوحة ضوئياً) واسأل عنها مباشرة، وستحصل على إجابات دقيقة مع ذكر رقم الصفحة.",
+        clearChat: "مسح المحادثة الحالية",
+        placeholder: "اكتب سؤالك عن الملف هنا (عربي أو إنجليزي)...",
+        send: "إرسال",
+        delete: "حذف",
+        copy: "نسخ",
+        copied: "تم النسخ",
+        searching: "جاري البحث في الملف وكتابة الإجابة...",
+        sources: (n) => `عرض المصادر وأرقام الصفحات (${n})`,
+        page: "صفحة",
+        score: "درجة الصلة",
+        noFiles: "لا توجد ملفات مفهرسة",
+        timing: (ft, tot) => `⏱️ أول كلمة: ${ft}ث • الإجمالي: ${tot} ثانية`,
+      },
+      en: {
+        dir: "ltr",
+        brandSub: "Your Smart PDF & Document Assistant",
+        secDocs: "File Management",
+        metric: "Saved Parts",
+        uploadLabel: "Choose a PDF file from your device",
+        uploadSub: "Supports Arabic & English + OCR",
+        heroBadge: "AR / EN • Supports Scanned PDFs (OCR)",
+        heroTitle: "Welcome to Mirsad AI",
+        heroDesc: "Upload digital or scanned PDF files and ask anything to get accurate answers with page references.",
+        clearChat: "Clear Current Chat",
+        placeholder: "Ask a question about your file (English or Arabic)...",
+        send: "Send",
+        delete: "Delete",
+        copy: "Copy",
+        copied: "Copied",
+        searching: "Searching your file and writing the answer...",
+        sources: (n) => `View Sources & Page Numbers (${n})`,
+        page: "Page",
+        score: "Relevance Score",
+        noFiles: "No indexed files yet",
+        timing: (ft, tot) => `⏱️ First token: ${ft}s • Total: ${tot}s`,
+      },
+    };
+
+    let currentLang = "ar";
+    const chatContainer = document.getElementById("chatContainer");
+    const chatForm = document.getElementById("chatForm");
+    const questionInput = document.getElementById("questionInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const fileList = document.getElementById("fileList");
+    const chunksCount = document.getElementById("chunksCount");
+    const pdfInput = document.getElementById("pdfInput");
+    const uploadBox = document.getElementById("uploadBox");
+    const uploadStatus = document.getElementById("uploadStatus");
+
+    function setLang(lang) {
+      currentLang = lang;
+      const t = TEXTS[lang];
+      document.documentElement.dir = t.dir;
+      document.documentElement.lang = lang;
+      document.getElementById("langArBtn").classList.toggle("active", lang === "ar");
+      document.getElementById("langEnBtn").classList.toggle("active", lang === "en");
+
+      document.getElementById("brandSub").textContent = t.brandSub;
+      document.getElementById("secDocsTitle").textContent = t.secDocs;
+      document.getElementById("metricLabel").textContent = t.metric;
+      document.getElementById("uploadLabelText").textContent = t.uploadLabel;
+      document.getElementById("uploadSubText").textContent = t.uploadSub;
+      document.getElementById("heroBadge").textContent = t.heroBadge;
+      document.getElementById("heroTitle").textContent = t.heroTitle;
+      document.getElementById("heroDesc").textContent = t.heroDesc;
+      document.getElementById("clearChatBtn").textContent = t.clearChat;
+      questionInput.placeholder = t.placeholder;
+      sendBtn.textContent = t.send;
+      loadFiles();
+    }
+
+    async function loadFiles() {
+      const t = TEXTS[currentLang];
+      try {
+        const res = await fetch("/api/files");
+        const data = await res.json();
+        chunksCount.textContent = data.total_chunks ?? 0;
+        fileList.innerHTML = "";
+
+        if (!data.files || data.files.length === 0) {
+          fileList.innerHTML = `<div style="font-size:0.78rem;color:#94a3b8;text-align:center;padding:8px;">${t.noFiles}</div>`;
+          return;
+        }
+
+        data.files.forEach((f) => {
+          const item = document.createElement("div");
+          item.className = "file-item";
+          item.innerHTML = `
+            <div class="file-info">
+              <div class="file-name" title="${f.name}">${f.name}</div>
+              <div class="file-meta">${f.chunks} ${currentLang === "ar" ? "جزء" : "parts"}</div>
+            </div>
+            <button class="btn-delete" onclick="deleteFile('${encodeURIComponent(f.name)}')">${t.delete}</button>
+          `;
+          fileList.appendChild(item);
+        });
+      } catch (e) {
+        chunksCount.textContent = "!";
+      }
+    }
+
+    async function deleteFile(encodedName) {
+      const name = decodeURIComponent(encodedName);
+      const msg = currentLang === "ar"
+        ? `هل تريد حذف الملف "${name}"؟`
+        : `Delete "${name}" and all its indexed parts?`;
+      if (!confirm(msg)) return;
+
+      uploadStatus.innerHTML = `<span class="spinner"></span><span>${currentLang === "ar" ? `جاري حذف ${name}...` : `Deleting ${name}...`}</span>`;
+      const res = await fetch(`/api/files/${encodedName}`, { method: "DELETE" });
+      if (res.ok) {
+        uploadStatus.textContent = currentLang === "ar" ? `تم حذف ${name}` : `Deleted ${name}`;
+        loadFiles();
+      } else {
+        uploadStatus.textContent = currentLang === "ar" ? "فشل حذف الملف" : "Failed to delete file";
+      }
+    }
+
+    pdfInput.addEventListener("change", async () => {
+      const file = pdfInput.files[0];
+      if (!file) return;
+
+      const formData = new FormData();
+      formData.append("file", file);
+      uploadBox.classList.add("disabled");
+      uploadStatus.innerHTML = `<span class="spinner"></span><span>${currentLang === "ar"
+        ? `جاري قراءة وفهرسة ${file.name}...`
+        : `Reading and indexing ${file.name}...`}</span>`;
+
+      try {
+        const res = await fetch("/api/upload", { method: "POST", body: formData });
+        const data = await res.json();
+        if (res.ok) {
+          uploadStatus.textContent = currentLang === "ar"
+            ? `تمت إضافة ${file.name} (${data.chunks_added} جزء)`
+            : `Added ${file.name} (${data.chunks_added} parts)`;
+          loadFiles();
+        } else {
+          uploadStatus.textContent = data.detail || "Upload failed";
+        }
+      } catch (e) {
+        uploadStatus.textContent = currentLang === "ar" ? "خطأ في الاتصال بالسيرفر" : "Server connection error";
+      } finally {
+        uploadBox.classList.remove("disabled");
+        pdfInput.value = "";
+      }
+    });
+
+    function clearChat() {
+      const hero = document.getElementById("heroCard");
+      chatContainer.innerHTML = "";
+      if (hero) chatContainer.appendChild(hero);
+    }
+
+    function addMessage(role, text = "") {
+      const msg = document.createElement("div");
+      msg.className = `message ${role}`;
+      msg.innerHTML = `
+        <div class="avatar">${role === "user" ? USER_AVATAR : BOT_AVATAR}</div>
+        <div class="msg-body">
+          <div class="msg-text"></div>
+        </div>
+      `;
+      msg.querySelector(".msg-text").textContent = text;
+      chatContainer.appendChild(msg);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+      return msg;
+    }
+
+    chatForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const t = TEXTS[currentLang];
+      const question = questionInput.value.trim();
+      if (!question) return;
+
+      questionInput.value = "";
+      sendBtn.disabled = true;
+      addMessage("user", question);
+
+      const botMsg = addMessage("assistant", t.searching);
+      const botBody = botMsg.querySelector(".msg-body");
+      const botText = botMsg.querySelector(".msg-text");
+
+      const tStart = performance.now();
+      let firstTokenSec = null;
+      let fullAnswer = "";
+      let sourcesData = [];
+
+      try {
+        const res = await fetch("/api/chat/stream", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question }),
+        });
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop();
+
+          for (const line of lines) {
+            if (!line.trim()) continue;
+            const data = JSON.parse(line);
+            if (data.type === "sources") {
+              sourcesData = data.sources || [];
+            } else if (data.type === "token") {
+              if (firstTokenSec === null) {
+                firstTokenSec = ((performance.now() - tStart) / 1000).toFixed(2);
+                botText.textContent = "";
+              }
+              fullAnswer += data.content;
+              botText.textContent = ltrNumbers(fullAnswer);
+              chatContainer.scrollTop = chatContainer.scrollHeight;
+            }
+          }
+        }
+
+        const totalSec = ((performance.now() - tStart) / 1000).toFixed(2);
+        const footer = document.createElement("div");
+        footer.className = "msg-footer";
+        footer.innerHTML = `
+          <span>${t.timing(firstTokenSec || totalSec, totalSec)}</span>
+          <button class="btn-copy">${t.copy}</button>
+        `;
+        const copyBtn = footer.querySelector(".btn-copy");
+        copyBtn.addEventListener("click", () => {
+          navigator.clipboard.writeText(fullAnswer);
+          copyBtn.textContent = t.copied;
+          setTimeout(() => (copyBtn.textContent = t.copy), 1500);
+        });
+        botBody.appendChild(footer);
+
+        if (sourcesData.length > 0) {
+          const details = document.createElement("details");
+          details.className = "sources-expander";
+          const cardsHtml = sourcesData
+            .map(
+              (s, i) => `
+              <div class="source-card">
+                <div class="source-header">${i + 1}. ${s.source} | ${t.page} ${s.page} | ${t.score}: ${s.score}</div>
+                <div class="source-snippet">${s.snippet}</div>
+              </div>
+            `
+            )
+            .join("");
+
+          details.innerHTML = `
+            <summary>${t.sources(sourcesData.length)}</summary>
+            <div class="sources-content">${cardsHtml}</div>
+          `;
+          botBody.appendChild(details);
+        }
+      } catch (err) {
+        botText.textContent = currentLang === "ar" ? "حدث خطأ أثناء الاتصال بالسيرفر." : "Connection error.";
+      }
+
+      sendBtn.disabled = false;
+      questionInput.focus();
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    });
+
+    loadFiles();
+  </script>
+</body>
+</html>
